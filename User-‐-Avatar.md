@@ -16,8 +16,8 @@ static async avatar(req, res, next) {
 		width = 128,
 		height = 128,
 		bold = true,
-		background = 'FFFFFF',
-		color = '6C3FE5',
+		background = '233D8F',
+		color = 'FFFFFF',
 		fontSize = 64,
 		border = 2,
 		chars = 2,
@@ -33,7 +33,7 @@ static async avatar(req, res, next) {
 
 		if(!req.params.id) throw new Error('No user id provided');
 
-		if(req.params.id === 'me') req.params.id = req.user.payload.id;
+		console.log('Getting avatar for user:', req.params.id);
 
 		const user = await UserService.findById(req.params.id);
 		let attachment;
@@ -52,7 +52,7 @@ static async avatar(req, res, next) {
 		} else {
 
 			// Get initials
-			let initials = user.firstname + ' ' + user.lastname;
+			let initials = user.metas.firstname + ' ' + user.metas.lastname;
 
 			// Trim initials
 			initials = initials.trim();
