@@ -11,20 +11,20 @@ This is how it works:
 static async avatar(req, res, next) {
 
 	// Get query params for width and height
-	const { size, width, height, bold, background, color } = req.query;
+	const {
+		size = 128,
+		width = 128,
+		height = 128,
+		bold = true,
+		background = 'FFFFFF',
+		color = '6C3FE5',
+		fontSize = 64,
+		border = 2,
+		chars = 2,
+	} = req.query;
 
 	// Set options
-	const options = {
-		size: size || 128,
-		width: width || 128,
-		height: height || 128,
-		bold: bold || true,
-		background: background || 'FFFFFF',
-		color: color || '6C3FE5',
-		fontSize: 64,
-		border: 2,
-		chars: 2,
-	};
+	const options = { size, width, height, bold, background, color, fontSize, border, chars };
 
 	// covert options to query string
 	const query = queryString.stringify(options);
@@ -45,21 +45,30 @@ static async avatar(req, res, next) {
 		}
 
 		// if we have an attachment, return the location of the attachment
-		if(attachment) {
+		if(attachment && attachment.metas?.location) {
 
 			res.redirect(attachment.metas.location);
 
 		} else {
 
 			// Get initials
-			const initials = user.firstname + ' ' + user.lastname;
+			let initials = user.firstname + ' ' + user.lastname;
+
+			// Trim initials
+			initials = initials.trim();
+
+			// if the initials is empty, use username
+			if(!initials) initials = user.username;
+
+			// if still empty, use NA
+			if(!initials) initials = 'NA';
 
 			res.redirect(`https://ui-avatars.com/api/?name=${ initials }&${ query }`);
 		}
 	} catch(e) {
 
 		console.log('Error getting avatar, using fallback:', e);
-		res.redirect(`https://ui-avatars.com/api/?name=??&${ query }`);
+		res.redirect(`https://ui-avatars.com/api/?name=NA&${ query }`);
 	}
 };
 ```
